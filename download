@@ -1,2 +1,32 @@
-ated by venv; see https://docs.python.org/3/library/venv.html
-.streamlit/
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Local databases and private user data
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup and temporary files
+*backup*.py
+*.bak
+*.tmp
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
