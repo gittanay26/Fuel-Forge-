@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: Arial, sans-serif;
+}
+
+.dial-label {
+    color: #ff873d;
+    font-size: 13px;
+    font-weight: 850;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.dial {
+    height: 192px;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    padding: 72px 12px;
+    position: relative;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    background: transparent;
+}
+
+.dial::-webkit-scrollbar {
+    display: none;
+}
+
+.item {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    scroll-snap-align: center;
+    color: rgba(255,255,255,0.35);
+    font-size: 15px;
+    font-weight: 650;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.item.active {
+    color: #fff2e8;
+    font-size: 21px;
+    font-weight: 900;
+    text-shadow:
+        0 0 8px rgba(255,115,35,0.8),
+        0 0 20px rgba(255,115,35,0.35);
+    transform: scale(1.06);
+}
+
+.center-line {
+    position: absolute;
+    top: 50%;
+    left: 15%;
+    right: 15%;
+    height: 48px;
+    transform: translateY(-50%);
+    border-top: 1px solid rgba(255,125,48,0.45);
+    border-bottom: 1px solid rgba(255,125,48,0.45);
+    pointer-events: none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="dial-label" id="label"></div>
+
+<div style="position:relative;">
+    <div class="dial" id="wheel"></div>
+    <div class="center-line"></div>
+</div>
+
+<script>
+(function () {
+
+    const wheel = document.getElementById("wheel");
+    const label = document.getElementById("label");
+
+    const ITEM_HEIGHT = 48;
+
+    let options = [];
+    let current = 0;
+    let timer = null;
+    let initialising = false;
+
+    function send(type, extra = {}) {
+        window.parent.postMessage({
+            isStreamlitMessage: true,
+            type: type,
+            ...extra
+        }, "*");
+    }
+
+    function sendValue(index) {
+        current = Math.max(
+            0,
+            Math.min(options.length - 1, index)
+        );
+
+        send("streamlit:setComponentValue", {
+            value: current,
+            dataType: "json"
+        });
+    }
+
+    function updateActive() {
+        const index = Math.round(
+            wheel.scrollTop / ITEM_HEIGHT
+        );
+
+        [...wheel.children].forEach((item, i) => {
+            item.classList.toggle("active", i === index);
+        });
+    }
+
+    function settle() {
+        const index = Math.max(
+            0,
+            Math.min(
+                options.length - 1,
+                Math.round(wheel.scrollTop / ITEM_HEIGHT)
+            )
+        );
+
+        wheel.scrollTo({
+            top: index * ITEM_HEIGHT,
+            behavior: "smooth"
+        });
+
+        updateActive();
+
+        if (!initialising && index !== current) {
+            sendValue(index);
+        }
+
+        current = index;
+    }
+
+    function render(args) {
+
+        options = Array.isArray(args.options)
+            ? args.options
+            : [];
+
+        if (!options.length) return;
+
+        label.textContent = args.label || "";
+
+        const index = Number.isInteger(args.default_index)
+            ? args.default_index
+            : 0;
+
+        current = Math.max(
+            0,
+            Math.min(options.length - 1, index)
+        );
+
+        wheel.innerHTML = "";
+
+        options.forEach((value, i) => {
+
+            const item = document.createElement("div");
+
+            item.className = "item";
+            item.textContent = String(value);
+
+            wheel.appendChild(item);
+        });
+
+        initialising = true;
+
+        wheel.scrollTop = current * ITEM_HEIGHT;
+        updateActive();
+
+        requestAnimationFrame(() => {
+            wheel.scrollTop = current * ITEM_HEIGHT;
+            updateActive();
+            initialising = false;
+        });
+
+        send("streamlit:setFrameHeight", {
+            height: 225
+        });
+    }
+
+    wheel.addEventListener("scroll", () => {
+
+        updateActive();
+
+        clearTimeout(timer);
+
+        timer = setTimeout(settle, 140);
+
+    }, { passive: true });
+
+    wheel.addEventListener("wheel", event => {
+
+        event.preventDefault();
+
+        const direction = Math.sign(event.deltaY);
+
+        const next = Math.max(
+            0,
+            Math.min(
+                options.length - 1,
+                Math.round(wheel.scrollTop / ITEM_HEIGHT) + direction
+            )
+        );
+
+        wheel.scrollTo({
+            top: next * ITEM_HEIGHT,
+            behavior: "smooth"
+        });
+
+    }, { passive: false });
+
+    window.addEventListener("message", event => {
+
+        if (event.data && event.data.type === "streamlit:render") {
+            render(event.data.args || {});
+        }
+
+    });
+
+    send("streamlit:componentReady", {
+        apiVersion: 1
+    });
+
+    send("streamlit:setFrameHeight", {
+        height: 225
+    });
+
+})();
+</script>
+
+</body>
+</html>
+
