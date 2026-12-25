@@ -6,8 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fuelforge-ai.streamlit.app/">🚀 LIVE APPLICATION</a> |
-  <a href="https://github.com/gittanay26/Fuel-Forge-">💻 SOURCE CODE</a>
+  <a href="https://fuelforge-ai.streamlit.app/">🚀 LIVE APPLICATION</a> 
 </p>
 
 ---
@@ -38,7 +37,7 @@ Its central vision is to create a smart sports companion that understands an ath
 
 # ✨ Core Features
 
-## 1. 🧠 AI-Powered Intelligence — Google Gemini
+## 1. 🧠 AI-Powered Intelligence 
 
 Artificial intelligence is one of the central components of FUEL FORGE AI.
 
@@ -224,50 +223,6 @@ The typical user journey follows these steps:
 
 ---
 
-# 🛠️ Technology Stack
-
-| Technology | Role |
-|---|---|
-| Python | Core programming language |
-| Streamlit | Interactive web application framework |
-| Google Gemini AI | Artificial intelligence integration |
-| SQLite | Database management |
-| Pandas | Data processing and analysis |
-| Requests | API communication |
-| Brevo | Transactional email services |
-| Git | Version control |
-| GitHub | Source code hosting |
-| Streamlit Community Cloud | Application deployment |
-
----
-
-# 🏗️ Application Architecture
-
-The application follows a modular Python development approach.
-
-The repository contains the application interface, supporting Python modules and visual assets.
-
-```text
-Fuel-Forge-/
-│
-├── app.py
-├── auth.py
-├── README.md
-│
-├── assets/
-│   ├── AI background images
-│   ├── Sport images
-│   └── Application visual assets
-│
-├── requirements.txt
-│
-└── Additional application modules
-```
-
-*This is a simplified overview. Refer to the repository itself for the complete and current file structure.*
-
----
-
 # 🔐 Security & Configuration
 
 The application uses external services that require configuration and API credentials.
@@ -285,18 +240,12 @@ Important security practices include:
 # 🚀 Live Application
 
 Experience FUEL FORGE AI through the deployed application.
-
-<p align="center">
   <a href="https://fuelforge-ai.streamlit.app/">
     <strong>🚀 OPEN FUEL FORGE AI</strong>
   </a>
 </p>
 
 **Deployment Platform:** Streamlit Community Cloud
-
-**Public GitHub Repository:**  
-https://github.com/gittanay26/Fuel-Forge-
-
 ---
 
 # 🔮 Future Scope
